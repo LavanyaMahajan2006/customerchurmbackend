@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Churn Prediction</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:linear-gradient(to right,#1e3c72,#2a5298);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+.container{
+background:white;
+padding:30px;
+border-radius:15px;
+width:100%;
+max-width:850px;
+box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+h1{
+text-align:center;
+margin-bottom:25px;
+color:#1e3c72;
+}
+
+.form-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+}
+
+.input-group{
+display:flex;
+flex-direction:column;
+}
+
+label{
+margin-bottom:8px;
+font-weight:bold;
+}
+
+input,select{
+padding:12px;
+border:1px solid #ccc;
+border-radius:8px;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:25px;
+border:none;
+border-radius:10px;
+background:#1e3c72;
+color:white;
+font-size:18px;
+cursor:pointer;
+}
+
+.result{
+margin-top:20px;
+padding:15px;
+border-radius:10px;
+display:none;
+font-weight:bold;
+text-align:center;
+}
+
+.success{
+background:#d4edda;
+color:#155724;
+}
+
+.danger{
+background:#f8d7da;
+color:#721c24;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Customer Churn Prediction</h1>
+
+<div class="form-grid">
+
+<div class="input-group">
+<label>Age</label>
+<input type="number" id="age">
+</div>
+
+<div class="input-group">
+<label>Gender</label>
+<select id="gender">
+<option>Male</option>
+<option>Female</option>
+</select>
+</div>
+
+<div class="input-group">
+<label>Tenure</label>
+<input type="number" id="tenure">
+</div>
+
+<div class="input-group">
+<label>Usage Frequency</label>
+<input type="number" id="usage_frequency">
+</div>
+
+<div class="input-group">
+<label>Support Calls</label>
+<input type="number" id="support_calls">
+</div>
+
+<div class="input-group">
+<label>Payment Delay</label>
+<input type="number" id="payment_delay">
+</div>
+
+<div class="input-group">
+<label>Subscription Type</label>
+<select id="subscription_type">
+<option>Basic</option>
+<option>Premium</option>
+<option>Standard</option>
+</select>
+</div>
+
+<div class="input-group">
+<label>Contract Length</label>
+<select id="contract_length">
+<option>Annual</option>
+<option>Monthly</option>
+<option>Quarterly</option>
+</select>
+</div>
+
+<div class="input-group">
+<label>Total Spend</label>
+<input type="number" id="total_spend">
+</div>
+
+<div class="input-group">
+<label>Last Interaction</label>
+<input type="number" id="last_interaction">
+</div>
+
+</div>
+
+<button onclick="predictChurn()">Predict Churn</button>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<script>
+async function predictChurn(){
+
+const data = {
+Age: parseInt(document.getElementById("age").value),
+Gender: document.getElementById("gender").value,
+Tenure: parseInt(document.getElementById("tenure").value),
+Usage_Frequency: parseInt(document.getElementById("usage_frequency").value),
+Support_Calls: parseInt(document.getElementById("support_calls").value),
+Payment_Delay: parseInt(document.getElementById("payment_delay").value),
+Subscription_Type: document.getElementById("subscription_type").value,
+Contract_Length: document.getElementById("contract_length").value,
+Total_Spend: parseFloat(document.getElementById("total_spend").value),
+Last_Interaction: parseInt(document.getElementById("last_interaction").value)
+};
+
+try{
+
+const response = await fetch("http://127.0.0.1:8000/predict",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify(data)
+});
+
+const result = await response.json();
+
+const resultDiv = document.getElementById("result");
+resultDiv.style.display = "block";
+
+if(result.prediction == 1){
+resultDiv.className = "result danger";
+resultDiv.innerHTML = "Customer is likely to Churn";
+}else{
+resultDiv.className = "result success";
+resultDiv.innerHTML = "Customer is likely to Stay";
+}
+
+}catch(error){
+
+const resultDiv = document.getElementById("result");
+resultDiv.style.display = "block";
+resultDiv.className = "result danger";
+resultDiv.innerHTML = "Backend Connection Error";
+
+}
+
+}
+</script>
+
+</body>
+</html>
